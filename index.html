@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+ <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#D93829">
+ <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default">
+ <title>HEX FIELD · 01</title><link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/svg+xml" href="favicon.svg"><link rel="apple-touch-icon" href="icons/icon-192.png"><link rel="stylesheet" href="studio.css">
+ <script src="hex-rules.js" defer></script><script src="studio.js" defer></script><script src="engine/hex-engine.js" defer></script><script src="local-runtime.js" defer></script><script src="e-connector.js" defer></script><script src="pwa-register.js" defer></script>
+</head>
+<body data-screen="home">
+ <a class="skip-link" href="#playground">跳到主要内容</a>
+ <svg class="icon-lib" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <symbol id="logo" viewBox="0 0 40 40"><path d="m5 13 9-5 9 5v10l-9 5-9-5zM16 19l9-5 9 5v10l-9 5-9-5z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/></symbol>
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="M5 12h14m-5-5 5 5-5 5"/></symbol>
+ </svg>
+ <header class="masthead"><div class="mh-in">
+  <button id="home-link" class="wordmark" aria-label="返回 Hex Field 首页"><svg aria-hidden="true"><use href="#logo"/></svg><span>Hex Field<small>NO. 01 / STRATEGY IN PLAY</small></span></button>
+  <nav aria-label="工具"><button id="demo-load" class="tb">示例</button><button id="rules-open" class="tb nav-pill">规则</button></nav>
+ </div></header>
+ <main id="playground">
+  <section id="home-screen" data-screen="home" aria-labelledby="home-title">
+   <svg class="svg-bg" viewBox="0 0 1440 760" preserveAspectRatio="none" aria-hidden="true">
+    <path class="g-l" d="M72 0V760M414 0V760M756 0V760M1098 0V760M1368 0V760M0 112H1440M0 680H1440"/>
+    <path class="g-m" d="M408 112h12M414 106v12M750 112h12M756 106v12M1092 112h12M1098 106v12M408 680h12M414 674v12"/>
+    <rect x="72" y="112" width="48" height="4" fill="#d9231a"/><rect x="1320" y="112" width="48" height="3" fill="#d9231a"/><rect x="1364" y="112" width="4" height="56" fill="#d9231a"/>
+   </svg>
+   <div id="swiss-index" aria-hidden="true">
+    <div><span>01 / TOPOLOGY</span><strong>11×11 HEX · ZERO DRAWS</strong></div><div><span>02 / ENGINE</span><strong>UCT L1–L5 · ELO 1000–3601</strong></div>
+    <div><span>03 / BASELINE</span><strong>MINIMAX · ALPHA-BETA</strong></div><div><span>04 / RESEARCH</span><strong>F4 THREAT PROOF + D3</strong></div>
+   </div>
+   <div id="hero-copy">
+    <p class="ey"><i class="sq" aria-hidden="true"></i>HEX FIELD / ISSUE 04 — SWISS EDITION</p>
+    <h1 id="home-title" tabindex="-1">精密推演，<br><em>一着连通。</em></h1>
+    <p id="hero-desc">网格秩序、黑白连通与实时搜索博弈。</p>
+    <div id="hero-actions"><button id="start-button" class="pb">开始对弈 <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></button><button id="home-resume" class="tb" hidden>返回当前棋局</button></div>
+    <p id="hero-cap">01 人机切磋 <span>/</span> 02 机器博弈 <span>/</span> 03 棋谱复盘</p>
+   </div>
+   <div class="hero-scene" aria-hidden="true">
+    <span class="hero-word">HEX</span>
+    <div class="hero-float"><div class="hero-plane"><svg id="hero-board" viewBox="0 0 620 400"></svg></div></div>
+    <span class="hero-stone hs-b black-stone"></span><span class="hero-stone hs-w white-stone"></span>
+    <span id="scene-cap">GRID 11×11 / PIE RULE ACTIVE</span>
+   </div>
+   <div id="home-footer"><span>BLACK N–S / WHITE W–E <span class="fdot">·</span> ONE CONNECTION</span><span>AI WORKSHOP · HEX FIELD 2026</span></div>
+  </section>
+
+  <section id="setup-screen" data-screen="setup" aria-labelledby="setup-title" hidden>
+   <div id="setup-stage">
+    <div id="setup-col">
+     <div class="flow-top"><button id="setup-back" class="tb"><span aria-hidden="true">←</span> 返回</button><ol class="flow-steps" aria-label="开局步骤"><li aria-current="step"><span>01</span> 模式与模型</li><li><span>02</span> 选择执色</li></ol></div>
+     <div class="intro"><p class="ey">SET THE MATCH</p><h1 id="setup-title" tabindex="-1">选择你的对局。</h1></div>
+     <form id="settings-form">
+      <fieldset class="mfield"><legend>对战模式</legend>
+       <div class="mopts">
+        <button type="button" class="tilt-card" data-mode="h2m" aria-pressed="true"><span><strong>人机对战</strong><small>与模型切磋</small></span><span class="chk" aria-hidden="true">✓</span></button>
+        <button type="button" class="tilt-card" data-mode="m2m" aria-pressed="false"><span><strong>机器对战</strong><small>观察两种策略交锋</small></span><span class="chk" aria-hidden="true">✓</span></button>
+       </div>
+      </fieldset>
+      <div class="slbl"><span>模型选择</span><span id="model-help">选择对手机器人</span></div>
+      <div id="engine-settings"></div>
+      <div id="offline-settings" class="note" hidden>真实对战需要启动本地 E 服务；可先查看示例棋局。</div>
+      <div class="sgrid">
+       <label>棋盘尺寸<select id="size"><option value="7">7 × 7</option><option value="9">9 × 9</option><option value="11" selected>11 × 11</option><option value="13">13 × 13</option></select></label>
+       <label id="time-field">对局计时<select id="time-control"><option value="untimed" selected>不限时</option><option value="timed">限时</option></select></label>
+       <label id="speed-field" hidden>落子间隔<select id="demo-speed"><option value="1600">1.6 秒</option><option value="1000" selected>1 秒</option><option value="500">0.5 秒</option></select></label>
+      </div>
+      <p class="note pwa-boundary">离线网页版由浏览器内 JS Web Worker 运行同算法移植实现，实验 Elo 数据来自原版 Python 引擎。</p>
+      <p id="setup-error" class="err" role="alert" hidden></p>
+      <div class="factions"><button type="button" id="pvp-mode" class="tb">本地双人</button><button type="submit" id="setup-confirm" class="pb">确定 <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></button></div>
+     </form>
+    </div>
+    <aside id="algo-stage" aria-label="所选算法原理与知识图解">
+     <svg class="svg-bg" viewBox="0 0 960 760" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <path class="g-l" d="M120 0V760M360 0V760M600 0V760M840 0V760M0 120H960M0 640H960"/><path class="g-m" d="M354 120h12M360 114v12M834 640h12M840 634v12"/>
+      <rect x="840" y="120" width="48" height="3" fill="#d9231a"/><text id="algo-num" class="g-n" x="720" y="685">01</text>
+     </svg>
+     <div class="algo-board">
+      <div class="algo-head">
+       <div class="algo-meta"><span class="atag"><i class="seal s-r" aria-hidden="true"></i><span id="algo-kicker">ALGORITHM 01 · UCT</span></span><span id="algo-badge" class="algo-badge">主线引擎 · ELO 1000–3601</span></div>
+       <h2 id="algo-title">蒙特卡洛树搜索与 UCB1</h2>
+       <p id="algo-copy" class="acopy">基于 6,200 局 B/C 对照实验确立 L1–L5 限时梯度；每次迭代执行选择、扩展、快速模拟与回传，以 UCB1 上界在利用与探索之间动态平衡。</p>
+      </div>
+      <div class="algo-frame glow-card tilt-card" role="button" tabindex="0" aria-label="展开所选算法详情"><span class="spin-border" aria-hidden="true"></span><span class="expand-hint" aria-hidden="true">精读 ↗</span><svg id="flank-art-right" class="algo-art" viewBox="0 0 680 320" aria-hidden="true"></svg></div>
+      <div id="algo-curve" class="curve-card">
+       <div class="curve-meta">
+        <span id="curve-label" class="curve-lbl">UCT 实力梯度 · ELO</span>
+        <div class="curve-readout"><span id="curve-counter" class="roll-counter" aria-live="polite"></span><span id="curve-unit" class="curve-unit">ELO</span></div>
+        <span id="curve-point" class="curve-pt">L3 · 0.1 秒 · 滑动磁吸</span>
+       </div>
+       <div id="curve-track" class="curve-track"><svg id="curve-svg" viewBox="0 0 460 86" aria-hidden="true"></svg></div>
+      </div>
+      <dl id="algo-facts" class="facts"></dl>
+      <div class="algo-foot"><span>AI WORKSHOP · HEX 11×11</span><span>黑连上下 (N↔S) · 白连左右 (W↔E) · 首手可交换 PIE RULE</span></div>
+     </div>
+    </aside>
+   </div>
+  </section>
+
+  <section id="color-screen" data-screen="color" aria-labelledby="color-title" hidden>
+   <div class="flow-top"><button id="color-back" class="tb"><span aria-hidden="true">←</span> 上一步</button><ol class="flow-steps" aria-label="开局步骤"><li><span>✓</span> 模式与模型</li><li aria-current="step"><span>02</span> 选择执色</li></ol></div>
+   <div class="intro"><p class="ey"><i class="sq" aria-hidden="true"></i>STEP 02 / CHOOSE YOUR SIDE</p><h1 id="color-title" tabindex="-1">这一局，执黑还是<em>白？</em></h1><p id="color-context">选择你的开局执色</p></div>
+   <div id="color-layout">
+    <div id="opening-scene" class="glow-card" data-opening="black" aria-hidden="true"><span class="spin-border" aria-hidden="true"></span>
+     <svg class="svg-bg" viewBox="0 0 640 408" preserveAspectRatio="none">
+      <path class="g-l" d="M48 0V408M224 0V408M416 0V408M592 0V408M0 54H640M0 354H640"/><path class="g-m" d="M218 54h12M224 48v12M410 54h12M416 48v12M218 354h12M224 348v12"/>
+      <rect x="0" y="0" width="8" height="408" fill="#d9231a"/><rect x="592" y="54" width="48" height="48" fill="#d9231a"/><text class="g-n op-n" x="515" y="346">02</text>
+      <line class="axis-ns" x1="320" y1="68" x2="320" y2="340" stroke="#0b0b0b24" stroke-width="1.5" stroke-dasharray="4 4"/>
+      <line class="axis-we" x1="88" y1="204" x2="552" y2="204" stroke="#0b0b0b24" stroke-width="1.5" stroke-dasharray="4 4"/>
+     </svg>
+     <div id="op-head"><span id="op-cap">SPECIMEN 02 · YOUR SIDE. YOUR MOVE.</span><span id="op-badge">PIE RULE · 首手可换</span></div>
+     <div id="opening-viewport"><div id="opening-plane"><svg id="opening-board"></svg></div></div>
+     <span id="opening-token" class="black-stone"></span>
+     <div id="op-foot"><span id="opening-side">BLACK / 先手</span><span id="opening-axis">目标轴向 · 上下连通 (N ↔ S)</span></div>
+    </div>
+    <div id="color-panel">
+     <div class="color-choices" role="group" aria-label="开局执色">
+      <button type="button" class="tilt-card" data-opening="black" aria-pressed="true"><span class="chk" aria-hidden="true">✓</span><span class="cstone black-stone" aria-hidden="true"></span><strong>黑棋<span>先手</span></strong><small>连接上下两边</small></button>
+      <button type="button" class="tilt-card" data-opening="white" aria-pressed="false"><span class="chk" aria-hidden="true">✓</span><span class="cstone white-stone" aria-hidden="true"></span><strong>白棋<span>后手</span></strong><small>连接左右两边</small></button>
+     </div>
+     <p id="match-summary"></p><p id="color-error" class="err" role="alert" hidden></p>
+     <div id="color-actions"><button id="enter-game" class="pb">进入对局 <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></button><small>黑棋先行 · 后手可交换执色</small></div>
+     <div class="proto" aria-label="开局规则摘要"><div><span>01</span><strong>先手落子</strong><small>黑棋占先，连通上下</small></div><div><span>02</span><strong>交换机制</strong><small>首子后后手可换色</small></div><div><span>03</span><strong>绝无和局</strong><small>六角拓扑必分胜负</small></div></div>
+    </div>
+   </div>
+  </section>
+
+  <section id="game-screen" data-screen="game" aria-labelledby="game-title" hidden>
+   <div id="ws-head"><div><span id="match-kind">HUMAN × MACHINE</span><h1 id="game-title" tabindex="-1"></h1></div><button id="newGame" class="ob">新对局</button></div>
+   <div id="workspace">
+    <section id="board-card" class="card-t" aria-labelledby="board-title">
+     <div class="board-header"><div class="tline"><h2 id="board-title">棋盘</h2><span id="config-label" class="slbl-m"></span></div>
+      <div class="lbar" role="group" aria-label="棋盘视图图层"><button type="button" id="heat-toggle" class="pill" aria-pressed="false" disabled><span class="pdot"></span>热力图</button><button type="button" id="intent-toggle" class="pill" aria-pressed="false"><span class="pdot"></span>连接意图</button></div>
+     </div>
+     <div class="players" aria-label="对局双方">
+      <div class="player-card" id="player-p1"><span class="player-piece black-piece"></span><div><strong id="p1-name">你</strong><small id="p1-detail"></small></div><span class="turn-badge" id="p1-turn">行棋</span></div>
+      <span class="versus" aria-hidden="true">VS</span>
+      <div class="player-card" id="player-p2"><span class="player-piece white-piece"></span><div><strong id="p2-name">机器人</strong><small id="p2-detail"></small></div><span class="turn-badge" id="p2-turn" hidden>行棋</span></div>
+     </div>
+     <div id="board-stage" data-view="2d"><div id="board-vp"><div id="board-plane"><svg id="board" role="group" aria-label="六角棋棋盘"></svg></div></div><div id="board-overlay-badge" hidden></div></div>
+     <div id="board-footer">
+      <div id="gstatus"><span id="position-label" class="live-state"></span><span id="game-notice" role="status" aria-atomic="true"></span></div>
+      <div id="bactions"><button id="undo" class="tb">悔棋</button><button id="swap" class="tb" disabled>交换棋色</button><button id="settings-open" class="tb">设置</button><button id="e-step" class="ob" hidden>单步</button><button id="play-demo" class="play-button"><svg id="play-icon" viewBox="0 0 16 16" aria-hidden="true"></svg><span id="play-label"></span></button></div>
+     </div>
+    </section>
+
+    <aside class="sidebar" aria-label="机器人决策与棋谱">
+     <section id="inside" class="card-t" aria-labelledby="mind-title" data-phase="idle"><span class="spin-border" aria-hidden="true"></span>
+      <div class="chd"><div><p class="ey">THINKING · 决策</p><h2 id="mind-title">机器人决策</h2></div><span class="tsig" aria-hidden="true"><i></i><i></i><i></i></span></div>
+      <div class="ptabs" role="tablist" aria-label="决策面板视图"><button type="button" role="tab" data-mind-tab="flow" aria-selected="true">决策流程</button><button type="button" role="tab" data-mind-tab="layers" aria-selected="false">图层解析</button></div>
+      <div id="decision-flow-pane">
+       <div class="dmeta"><span id="data-source">等待机器人</span><span id="decision-status">尚未开始</span></div>
+       <ol class="dsteps" aria-label="决策步骤">
+        <li data-decision-step="read"><span class="sdot">01</span><div><strong>读取局面</strong><small id="step-read-detail">确认当前棋盘</small></div><span class="schk" aria-hidden="true">✓</span></li>
+        <li data-decision-step="search"><span class="sdot">02</span><div><strong id="step-search-title">模拟搜索</strong><small id="step-search-detail">比较可行落点</small></div><span class="schk" aria-hidden="true">✓</span></li>
+        <li data-decision-step="place"><span class="sdot">03</span><div><strong>执行决策</strong><small id="step-place-detail">等待落子</small></div><span class="schk" aria-hidden="true">✓</span></li>
+       </ol>
+       <div class="simc"><div><span id="metric-label">模拟次数</span><strong id="metric-nodes">—</strong></div><svg class="swave" viewBox="0 0 100 40" aria-hidden="true"><path d="M1 28h9l8-12 12 20 12-30 12 21 9-13 10 13 8-10 9 5h9"/></svg></div>
+       <div class="dres"><span id="result-label">落子位置</span><strong id="best-move">—</strong></div>
+       <p id="decision-note" class="note">机器人落子后显示本手结果</p>
+      </div>
+      <div id="decision-layers-pane" hidden>
+       <div class="lcard"><span class="llbl">热力分布（搜索访问）</span><strong id="layer-heat-summary">未生成热力分布</strong><small id="layer-heat-detail">开启「热力图」并在 UCT / F4 落子后显示真实根访问占比。</small></div>
+       <div class="lcard"><span class="llbl">连通意图（局部启发式 · 非证明）</span><strong id="layer-intent-summary">图层未开启</strong><small id="layer-intent-detail">开启「连接意图」后展示双方最短连通链、虚拟连接桥与受攻修复点。</small></div>
+       <div class="lcard" id="layer-f4-card" hidden><span class="llbl">F4 战术 / 根引导</span><strong id="layer-f4-summary">—</strong><small id="layer-f4-detail"></small></div>
+      </div>
+     </section>
+     <section id="journal" class="card-t" aria-labelledby="journal-title">
+      <div class="chd"><div><p class="ey">JOURNAL · 棋谱</p><h2 id="journal-title">棋谱</h2></div><span class="slbl-m" id="move-count"></span></div>
+      <div id="move-strip" aria-label="最近行动"></div>
+      <div class="jact"><button id="history-open" class="tb">完整棋谱</button><button id="export-record" class="tb">导出 JSON</button></div>
+     </section>
+    </aside>
+   </div>
+  </section>
+ </main>
+ <div id="algo-detail" class="detail-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="detail-title">
+  <div class="detail-backdrop"></div>
+  <article class="detail-sheet">
+   <div class="algo-meta"><span class="atag"><i class="seal s-r" aria-hidden="true"></i><span id="detail-kicker"></span></span><div class="detail-head-r"><span id="detail-badge" class="algo-badge"></span><button type="button" id="detail-close" class="ib" aria-label="关闭算法详情">×</button></div></div>
+   <h2 id="detail-title"></h2>
+   <p id="detail-copy" class="acopy"></p>
+   <div class="detail-sec"><span class="detail-lbl">CORE LOOP · 核心执行伪代码</span><pre id="detail-code" class="detail-code"></pre></div>
+   <div class="detail-sec"><span class="detail-lbl">EXECUTION WALKTHROUGH · 三步机制拆解</span><ol id="detail-steps" class="algo-steps"></ol></div>
+   <div class="detail-grid">
+    <section class="detail-box"><span class="detail-lbl">SOURCE & PARAMETERS · 项目源码与冻结参数</span><dl id="detail-impl" class="detail-dl"></dl></section>
+    <section class="detail-box"><span class="detail-lbl">BENCHMARK & TRADE-OFFS · 实测档案与权衡</span><dl id="detail-bench" class="detail-dl"></dl></section>
+   </div>
+   <p id="detail-note" class="detail-note"></p>
+  </article>
+ </div>
+ <div id="toast" role="status" hidden></div>
+ <dialog id="rules-dialog" class="dlg" aria-labelledby="rules-title">
+  <div class="dlg-body">
+   <div class="dhd"><h2 id="rules-title">对弈规则</h2><button class="dialog-close ib" aria-label="关闭规则">×</button></div>
+   <dl class="rules">
+    <dt>连通目标边</dt><dd>黑棋连上下，白棋连左右。同色棋子沿共用边相邻，先连通两条目标边的一方获胜。</dd>
+    <dt>轮流落子</dt><dd>黑棋先行，每次占一空格。棋子落定后不能移动或吃子。</dd>
+    <dt>交换棋色</dt><dd>首子落下后，后手可以交换双方执色，首子留在原位。选择正常落子即放弃交换。</dd>
+    <dt>视图图层边界</dt><dd>热力图仅映射真实搜索访问占比；连接意图为局部启发式桥接与最短路径参考，不构成胜负证明。</dd>
+    <dt>离线引擎与 Elo 边界</dt><dd>离线网页版由浏览器内 JS Web Worker 运行同算法移植实现，实验 Elo 数据来自原版 Python 引擎。</dd>
+   </dl>
+  </div>
+ </dialog>
+ <dialog id="history-dialog" class="dlg bottom-sheet" aria-labelledby="history-title">
+  <div class="sheet-bar" aria-hidden="true"><span class="sheet-handle"></span></div>
+  <div class="dhd"><h2 id="history-title">完整棋谱</h2><button class="dialog-close ib" aria-label="关闭棋谱">×</button></div>
+  <ol id="full-history" class="full-history"></ol>
+  <button class="ob dialog-close wide-button">返回棋盘</button>
+ </dialog>
+</body>
+</html>
