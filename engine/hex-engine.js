@@ -14,6 +14,8 @@
   const D3_PRIOR_STRENGTH = 2.0;
   const CLASSIC_NODE_CAP = 120_000;
   const TT_MAX_SIZE = 30_000;
+  const MAX_UCT_NODES = 80_000;
+  const EMPTY_INT16 = new Int16Array(0);
   const F4_ID = 'f4-proof-d3';
 
   const DIRS = [
@@ -475,8 +477,10 @@
       parent: null,
       toPlace,
       winColorForMover: null,
-      untried: rootUntried,
+      untried: Int16Array.from(rootUntried),
+      untriedLen: rootUntried.length,
       children: [],
+      expanded: true,
       visits: 0,
       wins: 0,
       prior: 0
@@ -485,25 +489,35 @@
     const simBoard = T.simBoard;
     const simEmpty = T.simEmpty;
     let simulations = 0;
+    let nodeCount = 1;
     const minSims = 1;
 
     while (simulations < minSims || nowMs() < deadlineMs) {
       // 1. Initialize working board from root
       for (let i = 0; i < T.nn; i++) simBoard[i] = board[i];
-      let curEmptyCount = baseEmpty.length;
       let node = rootNode;
 
-      // 2. Selection
-      while (node.untried.length === 0 && node.children.length > 0) {
+      // 2. Selection: descend fully-expanded interior nodes (or capped nodes) via UCB1
+      while (
+        node.children !== null &&
+        node.children.length > 0 &&
+        (node.untriedLen === 0 || nodeCount >= MAX_UCT_NODES)
+      ) {
+        if (nodeCount >= MAX_UCT_NODES && node.untriedLen > 0) {
+          node.untried = EMPTY_INT16;
+          node.untriedLen = 0;
+        }
         const logN = Math.log(node.visits || 1);
         let bestChild = null;
         let bestUcb = -1e18;
         const ch = node.children;
-        for (let k = 0; k < ch.length; k++) {
+        const chLen = ch.length;
+        const isRootWithPrior = node === rootNode && priorScores !== null;
+        for (let k = 0; k < chLen; k++) {
           const c = ch[k];
           const q = c.wins / c.visits;
           const u = DEFAULT_EXPLORATION * Math.sqrt(logN / c.visits);
-          const p = (node === rootNode && priorScores) ? (c.prior * priorStrength) / (1 + c.visits) : 0;
+          const p = isRootWithPrior ? (c.prior * priorStrength) / (1 + c.visits) : 0;
           const score = q + u + p;
           if (score > bestUcb) {
             bestUcb = score;
@@ -513,13 +527,36 @@
         node = bestChild;
         if (node.action !== SWAP) {
           simBoard[node.action] = node.winColorForMover;
-          curEmptyCount--;
         }
       }
 
-      // 3. Expansion
-      if (node.untried.length > 0) {
-        const act = node.untried.pop();
+      // 3. Lazy Materialization & Expansion (avoid eager leaf arrays; hard-cap nodes for Web Worker memory safety)
+      if (!node.expanded && nodeCount < MAX_UCT_NODES) {
+        let ecLeaf = 0;
+        for (let i = 0; i < T.nn; i++) {
+          if (simBoard[i] === EMPTY) simEmpty[ecLeaf++] = i;
+        }
+        node.expanded = true;
+        if (ecLeaf > 0) {
+          const arr = new Int16Array(ecLeaf);
+          for (let i = 0; i < ecLeaf; i++) arr[i] = simEmpty[i];
+          for (let i = ecLeaf - 1; i > 0; i--) {
+            const j = Math.floor(rng() * (i + 1));
+            const tmp = arr[i]; arr[i] = arr[j]; arr[j] = tmp;
+          }
+          node.untried = arr;
+          node.untriedLen = ecLeaf;
+          node.children = [];
+        } else {
+          node.untried = EMPTY_INT16;
+          node.untriedLen = 0;
+          node.children = null;
+        }
+      }
+
+      if (node.untriedLen > 0 && nodeCount < MAX_UCT_NODES) {
+        const act = node.untried[--node.untriedLen];
+        if (node.untriedLen === 0) node.untried = EMPTY_INT16;
         let nextToPlace;
         let winColorForMover;
         if (act === SWAP) {
@@ -529,19 +566,7 @@
         } else {
           winColorForMover = node.toPlace;
           simBoard[act] = node.toPlace;
-          curEmptyCount--;
           nextToPlace = opponent(node.toPlace);
-        }
-
-        // Gather remaining empty cells if leaf node might expand further
-        const childUntried = [];
-        for (let i = 0; i < T.nn; i++) {
-          if (simBoard[i] === EMPTY) childUntried.push(i);
-        }
-        // Shuffle untried lightly
-        for (let i = childUntried.length - 1; i > 0; i--) {
-          const j = Math.floor(rng() * (i + 1));
-          const tmp = childUntried[i]; childUntried[i] = childUntried[j]; childUntried[j] = tmp;
         }
 
         const child = {
@@ -549,13 +574,16 @@
           parent: node,
           toPlace: nextToPlace,
           winColorForMover,
-          untried: childUntried,
-          children: [],
+          untried: null,
+          untriedLen: 0,
+          children: null,
+          expanded: false,
           visits: 0,
           wins: 0,
           prior: (node === rootNode && priorScores) ? (priorScores.get(act) || 0) : 0
         };
         node.children.push(child);
+        nodeCount++;
         node = child;
       }
 

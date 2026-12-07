@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE_VERSION = 'hex-field-pwa-v2';
+const CACHE_VERSION = 'hex-field-pwa-v3';
 const PRECACHE_ASSETS = [
   './',
   './index.html',

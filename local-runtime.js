@@ -829,6 +829,14 @@
           _cancelFn: null
         };
         jobs.set(jid, job);
+        if (jobs.size > 60) {
+          for (const [oldId, oldJob] of jobs) {
+            if (!['QUEUED', 'RUNNING'].includes(oldJob.status)) {
+              jobs.delete(oldId);
+              if (jobs.size <= 40) break;
+            }
+          }
+        }
         sess.pending_job = { job_id: jid, status: 'QUEUED' };
 
         const stateSnap = snapshotGame(sess.game);
